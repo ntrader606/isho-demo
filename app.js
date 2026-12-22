@@ -257,7 +257,7 @@ function renderGrid() {
         <p class="card-meta">${p.cat}</p>
         <div class="card-price">
           <span class="price-now">${money(p.price)}</span>
-          ${p.old ? `<span class="price-old">${money(p.old)}</span>` : ''}
+          ${p.old ? `<span class="price-old"><s>${p.old.toLocaleString('en-US')}</s> جنيه</span>` : ''}
         </div>
         <button class="card-add" type="button" data-open="${p.id}">اختار وأضف</button>
       </div>
@@ -291,7 +291,7 @@ function drawSheet() {
       <h3 id="sheetTitle">${p.name}</h3>
       <div class="card-price">
         <span class="price-now" style="font-size:19px">${money(p.price)}</span>
-        ${p.old ? `<span class="price-old">${money(p.old)}</span>` : ''}
+        ${p.old ? `<span class="price-old"><s>${p.old.toLocaleString('en-US')}</s> جنيه</span>` : ''}
       </div>
       <p class="sheet-desc">${p.desc}</p>
       ${p.options ? `
