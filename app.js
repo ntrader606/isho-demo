@@ -1,4 +1,5 @@
 /* ===== إيشو | منطق المتجر (نسخة تجريبية) ===== */
+const DEMO_MODE = true; // Set false only after the store's real prices and shipping are confirmed.
 const SHOP_PHONE = '201029220343';
 const SHOP_PHONE_LOCAL = '01029220343';
 
@@ -507,6 +508,25 @@ function init() {
   const waMsg = encodeURIComponent('مرحبًا إيشو، عايز أستفسر عن منتجاتكم.');
   ['#heroWa', '#footWa'].forEach(s => $(s).href = `https://wa.me/${SHOP_PHONE}?text=${waMsg}`);
 
+  $('#checkoutTitle').textContent = DEMO_MODE ? 'معاينة الأوردر' : 'أكد أوردرك';
+  $('#checkoutLede').textContent = DEMO_MODE
+    ? 'استخدم بيانات تجريبية فقط. معاينة الطلب هتظهر هنا، ومش هتتبعت لأي حد.'
+    : 'املأ البيانات، والأوردر هيتحول لرسالة واتساب جاهزة على رقم المحل. الدفع كاش عند الاستلام.';
+  $('#submitOrderLabel').textContent = DEMO_MODE ? 'اعرض معاينة الأوردر' : 'ابعت الأوردر على واتساب';
+  $('#checkoutNote').textContent = DEMO_MODE
+    ? 'نسخة تجريبية: هنعرض الرسالة هنا فقط، من غير ما تتبعت لأي حد.'
+    : 'الزرار بيفتح واتساب برسالة فيها كل تفاصيل الأوردر. مفيش دفع أونلاين.';
+  $('#confirmTitle').textContent = DEMO_MODE ? 'معاينة الأوردر' : 'أوردرك جاهز';
+  $('#confirmLede').textContent = DEMO_MODE
+    ? 'دي نسخة تجريبية. الرسالة جاهزة للمراجعة أو النسخ، لكن الأوردر لم يُرسل لأي حد.'
+    : 'دوس على الزرار الأخضر عشان تبعته على واتساب المحل، أو انسخ الرسالة وابعتها بنفسك.';
+  $('#confirmNote').textContent = DEMO_MODE
+    ? 'نسخة تجريبية: الطلب لم يُرسل لأي حد. استخدم بيانات تجريبية فقط، فالأسعار والشحن مبدئيين.'
+    : 'مفيش أوردر بيتسجل على سيرفر.';
+  $('#waSend').hidden = DEMO_MODE;
+  if (DEMO_MODE) $('#waSend').removeAttribute('href');
+  $('#newOrder').textContent = DEMO_MODE ? 'ارجع للمتجر' : 'أوردر جديد';
+
   /* chips */
   $('#chips').addEventListener('click', e => {
     const b = e.target.closest('[data-cat]');
@@ -562,6 +582,12 @@ function init() {
   $('#backToShop').addEventListener('click', e => { e.preventDefault(); showView('home'); });
   $('#newOrder').addEventListener('click', e => {
     e.preventDefault();
+    if (!DEMO_MODE && cart.length) {
+      if (!window.confirm('هل أرسلت الأوردر فعلًا على واتساب؟ موافقتك هتمسح محتويات السلة.')) return;
+      cart = [];
+      saveCart();
+      syncCart();
+    }
     showView('home');
   });
 
@@ -587,10 +613,13 @@ function init() {
     const ref = orderRef();
     const msg = buildMessage(ref);
     $('#finalMsg').textContent = msg;
-    $('#waSend').href = `https://wa.me/${SHOP_PHONE}?text=${encodeURIComponent(msg)}`;
-    cart = [];
-    saveCart();
-    syncCart();
+    if (DEMO_MODE) {
+      $('#waSend').hidden = true;
+      $('#waSend').removeAttribute('href');
+    } else {
+      $('#waSend').hidden = false;
+      $('#waSend').href = `https://wa.me/${SHOP_PHONE}?text=${encodeURIComponent(msg)}`;
+    }
     showView('confirm');
   });
 
